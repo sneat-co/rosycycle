@@ -34,11 +34,18 @@ jobs:
   test:
     needs: architecture
     runs-on: ubuntu-latest
+    env:
+      GOPRIVATE: github.com/sneat-co
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-go@v5
         with:
           go-version-file: go.mod
+      - name: Authenticate private Go modules
+        env:
+          GH_TOKEN: ${{ secrets.SNEAT_CI_READWRITE_TOKEN }}
+        shell: bash
+        run: git config --global url."https://x-access-token:${GH_TOKEN}@github.com/".insteadOf "https://github.com/"
       - name: Test with non-decreasing coverage floor
         run: |
           go test ./... -coverprofile=coverage.out
