@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"github.com/dal-go/dalgo/dal"
+	"github.com/dal-go/record"
 	"github.com/sneat-co/rosycycle/backend/models4rosyc"
 )
 
@@ -45,7 +46,7 @@ func (s Service) GetDate(ctx context.Context, userID string, date time.Time) (*m
 	}
 	entry := models4rosyc.NewDateEntry(userID, date)
 	err = db.Get(ctx, entry.Record)
-	if dal.IsNotFound(err) {
+	if record.IsNotFound(err) {
 		return entry, nil
 	}
 	return entry, err
@@ -58,7 +59,7 @@ func (s Service) GetUser(ctx context.Context, userID string) (*models4rosyc.Rosy
 	}
 	entry := models4rosyc.NewRosyUserEntry(userID)
 	err = db.Get(ctx, entry.Record)
-	if dal.IsNotFound(err) {
+	if record.IsNotFound(err) {
 		return entry, nil
 	}
 	return entry, err
@@ -73,8 +74,8 @@ func (s Service) ListDates(ctx context.Context, userID string, limit int) ([]*mo
 	}
 	query := dal.NewQueryBuilder(dal.From(models4rosyc.NewDatesCollectionRef(userID))).
 		OrderBy(dal.DescendingField("date")).Limit(limit).
-		SelectIntoRecord(func() dal.Record {
-			return dal.NewRecordWithIncompleteKey("dates", reflect.String, new(models4rosyc.DateDbo))
+		SelectIntoRecord(func() record.Record {
+			return record.NewRecordWithIncompleteKey("dates", reflect.String, new(models4rosyc.DateDbo))
 		})
 	records, err := dal.ExecuteQueryAndReadAllToRecords(ctx, query, db)
 	if err != nil {

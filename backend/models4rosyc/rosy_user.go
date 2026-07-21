@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/dal-go/dalgo/record"
+	"github.com/dal-go/record"
 	"github.com/sneat-co/rosycycle/backend/const4rosyc"
 	"github.com/sneat-co/sneat-core-modules/userus/dal4userus"
 	"github.com/strongo/validation"
