@@ -1,0 +1,50 @@
+name: RosyCycle backend CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  architecture:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Reject host and sibling implementation imports
+        shell: bash
+        run: |
+          set -euo pipefail
+          if ! command -v git >/dev/null; then
+            echo "git is required for the architecture guard" >&2
+            exit 1
+          fi
+          matches="$(git grep -nE 'github\.com/sneat-co/(sneat-go|[a-z0-9-]+/backend)' -- 'go.mod' ':(glob)backend/**/*.go' || true)"
+          violations=""
+          while IFS= read -r match; do
+            case "$match" in
+              *github.com/sneat-co/rosycycle/backend*|*github.com/sneat-co/ext-*/backend*) ;;
+              *) violations="${violations}${match}"$'\n' ;;
+            esac
+          done <<< "$matches"
+          if [ -n "$violations" ]; then
+            echo "RosyCycle must not import Sneat-Go or a sibling implementation backend." >&2
+            printf '%s' "$violations" >&2
+            exit 1
+          fi
+  test:
+    needs: architecture
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - name: Test with non-decreasing coverage floor
+        run: |
+          go test ./... -coverprofile=coverage.out
+          coverage="$(go tool cover -func=coverage.out | awk '/^total:/ {print $3}' | tr -d '%')"
+          # Measured after extraction at 54.2%; this floor is non-decreasing.
+          awk -v coverage="$coverage" 'BEGIN { exit !(coverage + 0 >= 54.0) }' || {
+            echo "coverage ${coverage}% is below the 54.0% floor" >&2
+            exit 1
+          }
