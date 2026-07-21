@@ -18,7 +18,7 @@ jobs:
             echo "git is required for the architecture guard" >&2
             exit 1
           fi
-          matches="$(git grep -nE 'github\.com/sneat-co/(sneat-go|[a-z0-9-]+/backend)' -- 'go.mod' ':(glob)backend/**/*.go' || true)"
+          matches="$(git grep -nE 'github\.com/sneat-co/(sneat-go(/|[[:space:]])|[a-z0-9-]+/backend)' -- 'go.mod' ':(glob)backend/**/*.go' || true)"
           violations=""
           while IFS= read -r match; do
             case "$match" in
