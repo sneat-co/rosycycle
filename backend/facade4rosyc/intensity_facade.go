@@ -6,7 +6,8 @@ import (
 	"time"
 
 	"github.com/dal-go/dalgo/dal"
-	"github.com/dal-go/dalgo/update"
+	"github.com/dal-go/record"
+	"github.com/dal-go/record/update"
 	"github.com/sneat-co/rosycycle/backend/models4rosyc"
 )
 
@@ -23,7 +24,7 @@ func RecordIntensities(
 
 	err = db.RunReadwriteTransaction(ctx, func(ctx context.Context, tx dal.ReadwriteTransaction) (err error) {
 		dateEntry = models4rosyc.NewDateEntry(userID, date)
-		if err = tx.GetMulti(ctx, []dal.Record{dateEntry.Record, rosyUser.Record}); err != nil {
+		if err = tx.GetMulti(ctx, []record.Record{dateEntry.Record, rosyUser.Record}); err != nil {
 			return
 		}
 		if err = updateDateRecordWithIntensities(ctx, tx, date, dateEntry, intensities...); err != nil {

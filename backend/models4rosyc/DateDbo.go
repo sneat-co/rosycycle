@@ -4,7 +4,7 @@ import (
 	"time"
 
 	"github.com/dal-go/dalgo/dal"
-	"github.com/dal-go/dalgo/record"
+	dalrecord "github.com/dal-go/record"
 	"github.com/sneat-co/rosycycle/backend/const4rosyc"
 	"github.com/sneat-co/sneat-core-modules/userus/dal4userus"
 	"github.com/strongo/validation"
@@ -26,16 +26,16 @@ func (v *DateDbo) Validate() (err error) {
 	return nil
 }
 
-type DateEntry = record.DataWithID[string, *DateDbo]
+type DateEntry = dalrecord.DataWithID[string, *DateDbo]
 
-func NewDateKey(userID string, date time.Time) *dal.Key {
+func NewDateKey(userID string, date time.Time) *dalrecord.Key {
 	extKey := dal4userus.NewUserExtKey(userID, const4rosyc.ExtensionID)
-	return dal.NewKeyWithParentAndID(extKey, const4rosyc.DatesCollection, date.Format(time.DateOnly))
+	return dalrecord.NewKeyWithParentAndID(extKey, const4rosyc.DatesCollection, date.Format(time.DateOnly))
 }
 
 func NewDateEntry(userID string, date time.Time) *DateEntry {
 	key := NewDateKey(userID, date)
-	r := record.NewDataWithID(key.ID.(string), key, new(DateDbo))
+	r := dalrecord.NewDataWithID(key.ID.(string), key, new(DateDbo))
 	return &r
 }
 
