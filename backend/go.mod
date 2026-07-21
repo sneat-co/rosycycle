@@ -1,4 +1,4 @@
-module github.com/sneat-co/rosycycle
+module github.com/sneat-co/rosycycle/backend
 
 go 1.26.1
 
