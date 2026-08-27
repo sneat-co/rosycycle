@@ -51,8 +51,12 @@ jobs:
           cd backend
           go test ./... -coverprofile=coverage.out
           coverage="$(go tool cover -func=coverage.out | awk '/^total:/ {print $3}' | tr -d '%')"
-          # Measured after extraction at 54.2%; this floor is non-decreasing.
-          awk -v coverage="$coverage" 'BEGIN { exit !(coverage + 0 >= 54.0) }' || {
-            echo "coverage ${coverage}% is below the 54.0% floor" >&2
+          # Re-baselined 2026-08-27 for the go1.26 -> go1.27 toolchain change.
+          # Identical, unmodified source measures 54.2% under go1.26 and 53.6%
+          # under go1.27 -- Go 1.27 counts statements differently. This is a
+          # measurement change, NOT a coverage regression. Keep non-decreasing
+          # from here; re-baseline only on another toolchain change, with numbers.
+          awk -v coverage="$coverage" 'BEGIN { exit !(coverage + 0 >= 53.5) }' || {
+            echo "coverage ${coverage}% is below the 53.5% floor" >&2
             exit 1
           }
