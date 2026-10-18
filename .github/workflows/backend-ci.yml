@@ -46,17 +46,12 @@ jobs:
           GH_TOKEN: ${{ secrets.SNEAT_CI_READWRITE_TOKEN }}
         shell: bash
         run: git config --global url."https://x-access-token:${GH_TOKEN}@github.com/".insteadOf "https://github.com/"
-      - name: Test with non-decreasing coverage floor
+      - name: Test with 100% coverage gate
         run: |
           cd backend
-          go test ./... -coverprofile=coverage.out
+          go test -count=1 ./... -coverprofile=coverage.out
           coverage="$(go tool cover -func=coverage.out | awk '/^total:/ {print $3}' | tr -d '%')"
-          # Re-baselined 2026-08-27 for the go1.26 -> go1.27 toolchain change.
-          # Identical, unmodified source measures 54.2% under go1.26 and 53.6%
-          # under go1.27 -- Go 1.27 counts statements differently. This is a
-          # measurement change, NOT a coverage regression. Keep non-decreasing
-          # from here; re-baseline only on another toolchain change, with numbers.
-          awk -v coverage="$coverage" 'BEGIN { exit !(coverage + 0 >= 53.5) }' || {
-            echo "coverage ${coverage}% is below the 53.5% floor" >&2
+          awk -v coverage="$coverage" 'BEGIN { exit !(coverage + 0 >= 100.0) }' || {
+            echo "coverage ${coverage}% is below the 100.0% floor (0 uncovered statements required)" >&2
             exit 1
           }
