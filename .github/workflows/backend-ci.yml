@@ -38,7 +38,7 @@ jobs:
       GOPRIVATE: github.com/sneat-co
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-go@v5
+      - uses: actions/setup-go@v7
         with:
           go-version-file: backend/go.mod
       - name: Authenticate private Go modules
