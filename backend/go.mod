@@ -5,7 +5,7 @@ go 1.26.0
 toolchain go1.27.3
 
 require (
-	github.com/dal-go/dalgo v0.95.4
+	github.com/dal-go/dalgo v0.101.4
 	github.com/sneat-co/sneat-core-modules v0.65.13
 	github.com/stretchr/testify v1.12.1
 	github.com/strongo/validation v0.0.17
