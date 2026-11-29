@@ -6,10 +6,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/dal-go/dalgo/adapters/dalgo2memory"
 	"github.com/dal-go/dalgo/dal"
 	"github.com/dal-go/record"
 	"github.com/sneat-co/rosycycle/backend/models4rosyc"
+	"github.com/sneat-co/sneat-go-core/sneatcoretesting"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -66,7 +66,7 @@ func TestService_DBErrors(t *testing.T) {
 
 func TestService_RecordIntensities(t *testing.T) {
 	ctx := context.Background()
-	db := dalgo2memory.NewDB()
+	db := sneatcoretesting.NewInMemoryTestDB()
 	s := NewService(staticDBProvider{db: db})
 
 	d := time.Date(2026, 6, 1, 0, 0, 0, 0, time.UTC)
@@ -77,7 +77,7 @@ func TestService_RecordIntensities(t *testing.T) {
 
 func TestService_GetDate(t *testing.T) {
 	ctx := context.Background()
-	db := dalgo2memory.NewDB()
+	db := sneatcoretesting.NewInMemoryTestDB()
 	s := NewService(staticDBProvider{db: db})
 	d := time.Date(2026, 6, 1, 0, 0, 0, 0, time.UTC)
 
@@ -103,7 +103,7 @@ func TestService_GetDate(t *testing.T) {
 
 func TestService_GetUser(t *testing.T) {
 	ctx := context.Background()
-	db := dalgo2memory.NewDB()
+	db := sneatcoretesting.NewInMemoryTestDB()
 	s := NewService(staticDBProvider{db: db})
 
 	// 1. Not found -> returns entry, nil
@@ -138,7 +138,7 @@ func (d customReaderDB) ExecuteQueryToRecordsReader(context.Context, dal.Query) 
 
 func TestService_ListDates(t *testing.T) {
 	ctx := context.Background()
-	db := dalgo2memory.NewDB()
+	db := sneatcoretesting.NewInMemoryTestDB()
 	s := NewService(staticDBProvider{db: db})
 
 	// 1. Record dates

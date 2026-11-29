@@ -6,11 +6,11 @@ import (
 	"testing"
 	"time"
 
-	"github.com/dal-go/dalgo/adapters/dalgo2memory"
 	"github.com/dal-go/dalgo/dal"
 	"github.com/dal-go/record"
 	"github.com/dal-go/record/update"
 	"github.com/sneat-co/rosycycle/backend/models4rosyc"
+	"github.com/sneat-co/sneat-go-core/sneatcoretesting"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -29,7 +29,7 @@ func (p staticDBProvider) GetDB(context.Context) (dal.DB, error) {
 
 func TestRecordIntensities_NewUser_And_Subsequent(t *testing.T) {
 	ctx := context.Background()
-	db := dalgo2memory.NewDB()
+	db := sneatcoretesting.NewInMemoryTestDB()
 	userID := "user-123"
 	d1 := time.Date(2026, 5, 1, 0, 0, 0, 0, time.UTC)
 
@@ -85,7 +85,7 @@ func TestRecordIntensities_NewUser_And_Subsequent(t *testing.T) {
 
 func TestRecordIntensities_MaxDaysPruning(t *testing.T) {
 	ctx := context.Background()
-	db := dalgo2memory.NewDB()
+	db := sneatcoretesting.NewInMemoryTestDB()
 	userID := "user-pruning"
 
 	// Pre-seed rosy user with 105 days
@@ -181,7 +181,7 @@ func TestRecordIntensities_ErrorBranches(t *testing.T) {
 	// 1. tx.GetMulti failure
 	t.Run("GetMulti error", func(t *testing.T) {
 		db := mockTxDB{
-			DB: dalgo2memory.NewDB(),
+			DB: sneatcoretesting.NewInMemoryTestDB(),
 			tx: mockTx{failGetMulti: errors.New("getmulti failed")},
 		}
 		_, err := RecordIntensities(ctx, db, "u1", date, flowLight)
@@ -190,21 +190,21 @@ func TestRecordIntensities_ErrorBranches(t *testing.T) {
 
 	// 2. Unknown intensity type causes dateEntry.Data.UpdateIntensity to fail
 	t.Run("UpdateIntensity unknown field error", func(t *testing.T) {
-		db := dalgo2memory.NewDB()
+		db := sneatcoretesting.NewInMemoryTestDB()
 		_, err := RecordIntensities(ctx, db, "u1", date, unknownIntensity{})
 		assert.ErrorContains(t, err, "failed to update or insert rosy user date record")
 	})
 
 	// 3. New date record validation error (zero date passed)
 	t.Run("New date validation error (zero date)", func(t *testing.T) {
-		db := dalgo2memory.NewDB()
+		db := sneatcoretesting.NewInMemoryTestDB()
 		_, err := RecordIntensities(ctx, db, "u1", time.Time{}, flowLight)
 		assert.ErrorContains(t, err, "failed to update or insert rosy user date record")
 	})
 
 	// 4. Existing date record validation error (invalid intensity value on existing date)
 	t.Run("Existing date validation error (invalid intensity)", func(t *testing.T) {
-		db := dalgo2memory.NewDB()
+		db := sneatcoretesting.NewInMemoryTestDB()
 		// First insert valid date
 		_, err := RecordIntensities(ctx, db, "u1", date, flowLight)
 		require.NoError(t, err)
@@ -217,7 +217,7 @@ func TestRecordIntensities_ErrorBranches(t *testing.T) {
 	// 5. Date record Insert failure
 	t.Run("Date Insert error", func(t *testing.T) {
 		db := mockTxDB{
-			DB: dalgo2memory.NewDB(),
+			DB: sneatcoretesting.NewInMemoryTestDB(),
 			tx: mockTx{failInsertCollection: "dates"},
 		}
 		_, err := RecordIntensities(ctx, db, "u1", date, flowLight)
@@ -226,7 +226,7 @@ func TestRecordIntensities_ErrorBranches(t *testing.T) {
 
 	// 6. Date record Update failure
 	t.Run("Date Update error", func(t *testing.T) {
-		memDB := dalgo2memory.NewDB()
+		memDB := sneatcoretesting.NewInMemoryTestDB()
 		// First create the records
 		_, err := RecordIntensities(ctx, memDB, "u1", date, flowLight)
 		require.NoError(t, err)
@@ -242,7 +242,7 @@ func TestRecordIntensities_ErrorBranches(t *testing.T) {
 	// 7. RosyUser validation failure
 	t.Run("RosyUser validation error", func(t *testing.T) {
 		db := mockTxDB{
-			DB: dalgo2memory.NewDB(),
+			DB: sneatcoretesting.NewInMemoryTestDB(),
 			tx: mockTx{corruptUser: true},
 		}
 		_, err := RecordIntensities(ctx, db, "u1", date, flowLight)
@@ -252,7 +252,7 @@ func TestRecordIntensities_ErrorBranches(t *testing.T) {
 	// 8. RosyUser Insert failure
 	t.Run("RosyUser Insert error", func(t *testing.T) {
 		db := mockTxDB{
-			DB: dalgo2memory.NewDB(),
+			DB: sneatcoretesting.NewInMemoryTestDB(),
 			tx: mockTx{failInsertCollection: "ext"},
 		}
 		_, err := RecordIntensities(ctx, db, "u1", date, flowLight)
@@ -261,7 +261,7 @@ func TestRecordIntensities_ErrorBranches(t *testing.T) {
 
 	// 9. RosyUser Update failure
 	t.Run("RosyUser Update error", func(t *testing.T) {
-		memDB := dalgo2memory.NewDB()
+		memDB := sneatcoretesting.NewInMemoryTestDB()
 		// First create the user record
 		_, err := RecordIntensities(ctx, memDB, "u1", date, flowLight)
 		require.NoError(t, err)
